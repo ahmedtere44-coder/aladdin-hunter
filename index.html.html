@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AladdinB2B Hunter</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#FF681A;--brand-dk:#d94f00;--brand-lt:#fff4ee;
+  --bg:#F7F8FA;--card:#ffffff;--text:#1A1D2E;--muted:#6B7280;
+  --border:#E5E7EB;--blt:#F3F4F6;
+  --hot:#DC2626;--hot-bg:#FEF2F2;--hot-bd:#FECACA;
+  --warm:#D97706;--warm-bg:#FFFBEB;--warm-bd:#FDE68A;
+  --new:#2563EB;--new-bg:#EFF6FF;--new-bd:#BFDBFE;
+  --pend:#7C3AED;--pend-bg:#F5F3FF;--pend-bd:#DDD6FE;
+  --grn:#16A34A;--grn-bg:#F0FDF4;--grn-bd:#BBF7D0;
+  --sh0:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --shm:0 4px 12px rgba(0,0,0,.08);
+  --shl:0 12px 28px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.06);
+}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55;min-height:100vh}
+h1,h2,h3,h4{font-family:'Montserrat',sans-serif}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes cin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* ── HEADER ── */
+.hdr{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1.5px solid var(--border);box-shadow:var(--sh0)}
+.hdr-in{max-width:1700px;margin:0 auto;padding:0 22px;height:64px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:default;user-select:none}
+.logo-icon{width:34px;height:34px;border-radius:8px;background:var(--brand);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;line-height:1}
+.logo-text{font-family:'Montserrat',sans-serif;font-weight:800;font-size:17px;color:var(--text);letter-spacing:-.3px}
+.logo-text b{color:var(--brand);font-weight:800}
+.logo-badge{background:var(--brand);color:#fff;font-family:'Montserrat',sans-serif;font-weight:700;font-size:9px;letter-spacing:.1em;padding:3px 8px;border-radius:5px}
+.status-pill{display:flex;align-items:center;gap:7px;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;transition:.3s}
+.status-pill.idle{background:var(--grn-bg);border:1px solid var(--grn-bd);color:var(--grn)}
+.status-pill.scanning{background:var(--brand-lt);border:1px solid #FFB380;color:var(--brand-dk)}
+.status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;transition:.3s}
+.status-dot.idle{background:var(--grn)}
+.status-dot.scanning{background:var(--brand);animation:pulse 1s infinite}
+.timer-chip{font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--border);padding:4px 11px;border-radius:8px;white-space:nowrap}
+.hsp{flex:1}
+/* toggle */
+.aswrap{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:500;cursor:pointer;user-select:none;white-space:nowrap}
+.sw{position:relative;width:38px;height:21px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw-s{position:absolute;inset:0;background:#CBD5E1;border-radius:21px;cursor:pointer;transition:.22s}
+.sw-s::before{content:'';position:absolute;width:15px;height:15px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.22s;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.sw input:checked+.sw-s{background:var(--brand)}
+.sw input:checked+.sw-s::before{transform:translateX(17px)}
+/* buttons */
+.btn{font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;padding:9px 18px;border-radius:10px;border:none;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;line-height:1}
+.btn-p{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(255,104,26,.32)}
+.btn-p:hover{background:var(--brand-dk);box-shadow:0 4px 12px rgba(255,104,26,.4)}
+.btn-p:active{transform:scale(.97)}
+.btn-p:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-s{background:var(--bg);color:var(--text);border:1.5px solid var(--border)}
+.btn-s:hover{background:var(--blt)}
+.btn-sm{padding:5px 11px;font-size:11px;border-radius:8px}
+.btn-ico{width:36px;height:36px;padding:0;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:var(--bg);border:1.5px solid var(--border);cursor:pointer;color:var(--muted);font-size:16px;transition:.15s;flex-shrink:0}
+.btn-ico:hover{background:var(--blt);color:var(--text)}
+
+/* ── MAIN ── */
+.main{max-width:1700px;margin:0 auto;padding:18px 22px}
+
+/* scan log */
+.scan-log{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:9px 16px;margin-bottom:14px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap;animation:fadein .3s}
+.sl-ok{color:var(--grn);font-weight:700}
+.sl-err{color:var(--hot);font-weight:700}
+.sl-sk{color:var(--warm);font-weight:600}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.stat{background:var(--card);border-radius:14px;padding:17px 20px;box-shadow:var(--sh0);border:1.5px solid var(--border);display:flex;align-items:center;gap:15px;transition:.2s}
+.stat-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.stat-val{font-family:'Montserrat',sans-serif;font-weight:900;font-size:32px;line-height:1;transition:.3s}
+.stat-lbl{font-size:10px;font-weight:700;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.6px}
+
+/* 3-col */
+.grid3{display:grid;grid-template-columns:262px 1fr 385px;gap:16px;align-items:start}
+
+/* source panel */
+.src-panel{background:var(--card);border-radius:14px;box-shadow:var(--sh0);border:1.5px solid var(--border);overflow:hidden}
+.src-hdr{padding:12px 16px;border-bottom:1px solid var(--border);font-family:'Montserrat',sans-serif;font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.stab{display:flex;align-items:center;gap:10px;padding:11px 15px;cursor:pointer;border-bottom:1px solid var(--blt);transition:.15s;border-right:3px solid transparent}
+.stab:last-child{border-bottom:none}
+.stab:hover{background:var(--bg)}
+.stab.active{background:var(--brand-lt);border-right-color:var(--brand)}
+.stab-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--bg);flex-shrink:0}
+.stab-name{font-family:'Montserrat',sans-serif;font-weight:700;font-size:12.5px;color:var(--text)}
+.stab-desc{font-size:10px;color:var(--muted);margin-top:1px}
+.stab-cnt{font-family:'Montserrat',sans-serif;font-weight:800;font-size:11px;background:var(--bg);color:var(--muted);border:1px solid var(--border);padding:2px 7px;border-radius:10px;min-width:26px;text-align:center;transition:.3s}
+.stab.active .stab-cnt{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* config panel */
+.cfg-card{margin-top:13px;background:var(--card);border-radius:14px;box-shadow:var(--sh0);border:1.5px solid var(--border);overflow:hidden}
+.cfg-hdr{background:var(--bg);padding:10px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.cfg-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;color:var(--text)}
+.cfg-body{padding:13px 14px}
+.fl{font-family:'Montserrat',sans-serif;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
+.inp{width:100%;padding:8px 11px;border:1.5px solid var(--border);border-radius:9px;font-family:'Barlow',sans-serif;font-size:13px;color:var(--text);background:var(--card);outline:none;transition:.15s}
+.inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,104,26,.1)}
+.ta{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:9px;font-family:'Barlow',sans-serif;font-size:13px;color:var(--text);background:var(--card);outline:none;resize:vertical;min-height:90px;line-height:1.5;transition:.15s}
+.ta:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,104,26,.1)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding:10px 14px;border-bottom:1px solid var(--blt)}
+.chip{padding:3px 9px;border-radius:12px;background:var(--bg);border:1.5px solid var(--border);font-size:10px;font-weight:700;color:var(--muted);cursor:pointer;transition:.15s;font-family:'Montserrat',sans-serif}
+.chip.on{background:var(--brand-lt);border-color:var(--brand);color:var(--brand)}
+
+/* platform grid */
+.platg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.platb{padding:7px 9px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);font-family:'Montserrat',sans-serif;font-weight:700;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s;color:var(--text)}
+.platb:hover{border-color:var(--brand);color:var(--brand)}
+.platb.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* fetch status */
+.fst{padding:9px 14px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;border-top:1px solid var(--blt)}
+.fst.ok{color:var(--grn);font-weight:600}
+.fst.err{color:var(--hot)}
+.fst.warn{color:var(--warm)}
+.sp{width:13px;height:13px;border:2px solid var(--border);border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+.sp.sm{width:10px;height:10px}
+
+/* leads col */
+.leads-col{display:flex;flex-direction:column;gap:11px}
+.leads-tb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.leads-n{font-family:'Montserrat',sans-serif;font-weight:800;font-size:15px}
+.fpills{display:flex;gap:5px;flex-wrap:wrap}
+.fp{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--card);transition:.15s;font-family:'Montserrat',sans-serif;color:var(--muted)}
+.fp:hover,.fp.active{border-color:var(--brand);color:var(--brand);background:var(--brand-lt)}
+.fp.active.fall{background:var(--brand);color:#fff}
+.leads-list{display:flex;flex-direction:column;gap:10px}
+
+/* lead card */
+.lc{background:var(--card);border-radius:14px;padding:14px 15px;border:1.5px solid var(--border);cursor:pointer;transition:.15s;box-shadow:var(--sh0);animation:cin .22s ease}
+.lc:hover{border-color:var(--brand);box-shadow:var(--shm);transform:translateY(-1px)}
+.lc.sel{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,104,26,.13),var(--shm)}
+.lc-top{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.badge{font-family:'Montserrat',sans-serif;font-weight:800;font-size:10px;padding:3px 7px;border-radius:5px;border:1px solid transparent;letter-spacing:.3px;white-space:nowrap}
+.badge.HOT{background:var(--hot-bg);color:var(--hot);border-color:var(--hot-bd)}
+.badge.WARM{background:var(--warm-bg);color:var(--warm);border-color:var(--warm-bd)}
+.badge.NEW{background:var(--new-bg);color:var(--new);border-color:var(--new-bd)}
+.badge.PEND{background:var(--pend-bg);color:var(--pend);border-color:var(--pend-bd)}
+.srcb{font-size:10px;font-weight:600;color:var(--muted);background:var(--bg);padding:3px 7px;border-radius:5px;border:1px solid var(--border)}
+.lc-score{margin-left:auto;font-family:'Montserrat',sans-serif;font-weight:900;font-size:20px;color:var(--brand);line-height:1}
+.lc-user{font-family:'Montserrat',sans-serif;font-weight:700;font-size:12.5px;color:var(--text);margin-bottom:4px}
+.lc-sum{font-size:12.5px;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lc-foot{display:flex;align-items:center;gap:7px;margin-top:9px;padding-top:9px;border-top:1px solid var(--blt)}
+.lc-time{font-size:11px;color:var(--muted)}
+.lc-view{font-size:11px;color:var(--brand);margin-left:auto;font-weight:700}
+.lc-ana{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--pend);font-weight:700}
+
+/* detail panel */
+.dp{background:var(--card);border-radius:14px;box-shadow:var(--sh0);border:1.5px solid var(--border);overflow:hidden;position:sticky;top:78px;max-height:calc(100vh - 98px);overflow-y:auto}
+.dp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:55px 25px;text-align:center;color:var(--muted);min-height:320px}
+.dp-tico{font-size:48px;margin-bottom:14px;opacity:.5}
+.dp-tt{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--text);margin-bottom:7px}
+.dp-ts{font-size:13px;line-height:1.55}
+.dp-body{padding:18px}
+.dp-hdr{display:flex;align-items:flex-start;gap:11px;margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid var(--border)}
+.dp-emo{font-size:32px;line-height:1;flex-shrink:0}
+.dp-meta{flex:1;min-width:0}
+.dp-user{font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;margin-bottom:4px}
+.dp-badges{display:flex;gap:5px;flex-wrap:wrap}
+.dp-score{text-align:center;flex-shrink:0}
+.dp-sn{font-family:'Montserrat',sans-serif;font-weight:900;font-size:28px;color:var(--brand);line-height:1}
+.dp-sl{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.dsec{margin-bottom:13px}
+.dlbl{font-family:'Montserrat',sans-serif;font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px}
+.dbox{background:var(--bg);border-radius:9px;padding:11px 48px 11px 12px;font-size:13px;line-height:1.6;border:1px solid var(--border);position:relative;color:var(--text)}
+.dbox.hbx{background:var(--hot-bg);border-color:var(--hot-bd)}
+.dbox.gbx{background:var(--grn-bg);border-color:var(--grn-bd)}
+.cpb{position:absolute;top:7px;right:7px;background:var(--card);border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:10px;font-weight:700;font-family:'Montserrat',sans-serif;cursor:pointer;color:var(--muted);transition:.15s;white-space:nowrap}
+.cpb:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.cpb.done{background:#22C55E;color:#fff;border-color:#22C55E}
+.vpb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px;border-radius:9px;border:1.5px solid var(--border);background:var(--bg);font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;color:var(--muted);cursor:pointer;transition:.15s;text-decoration:none;margin-top:4px}
+.vpb:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-lt)}
+.orig-txt{font-size:11.5px;color:var(--muted);line-height:1.55;max-height:110px;overflow-y:auto}
+
+/* overlay modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:.2s;backdrop-filter:blur(2px)}
+.ov.open{opacity:1;visibility:visible}
+.modal{background:var(--card);border-radius:16px;width:500px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:var(--shl);transform:scale(.95) translateY(10px);transition:.2s}
+.ov.open .modal{transform:scale(1) translateY(0)}
+.mhdr{padding:17px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);z-index:1}
+.mtit{font-family:'Montserrat',sans-serif;font-weight:800;font-size:15px}
+.mx{width:29px;height:29px;border-radius:7px;border:none;background:var(--bg);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:.15s}
+.mx:hover{background:var(--border)}
+.mbody{padding:22px;display:flex;flex-direction:column;gap:20px}
+.sg-t{font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.sf{margin-bottom:9px}
+.sf label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.anote{font-size:11px;color:var(--muted);line-height:1.55;padding:8px 11px;background:var(--bg);border-radius:8px;border:1px solid var(--border);margin-top:7px}
+.mftr{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px;position:sticky;bottom:0;background:var(--card)}
+
+/* toast */
+.twrap{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--text);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:var(--shl);animation:cin .2s ease;max-width:340px;pointer-events:all}
+.toast.ok{background:#16A34A}
+.toast.err{background:#DC2626}
+.toast.warn{background:#D97706}
+
+/* empty */
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-ico{font-size:42px;margin-bottom:12px;opacity:.6}
+.empty-t{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--text);margin-bottom:5px}
+
+/* feed list items */
+.feed-row{padding:7px 10px;background:var(--bg);border-radius:8px;border:1px solid var(--border);font-size:11px;color:var(--muted)}
+
+/* responsive */
+@media(max-width:1380px){.grid3{grid-template-columns:245px 1fr 360px}}
+@media(max-width:1060px){.grid3{grid-template-columns:1fr 1fr}.dp{position:static;max-height:600px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hdr-in{gap:8px}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="hdr">
+  <div class="hdr-in">
+
+    <!-- LOGO -->
+    <div class="logo">
+      <span class="logo-text">Aladdin<b>B2B</b></span>
+      <span class="logo-badge">HUNTER</span>
+    </div>
+
+    <!-- Status -->
+    <div class="status-pill idle" id="sPill">
+      <div class="status-dot idle" id="sDot"></div>
+      <span id="sTxt">Ready</span>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-chip" id="tChip" style="display:none">⏱ <span id="tSec">90</span>s</div>
+
+    <div class="hsp"></div>
+
+    <!-- Auto-scan -->
+    <label class="aswrap">
+      <div class="sw"><input type="checkbox" id="autoT"><div class="sw-s"></div></div>
+      Auto-scan
+    </label>
+
+    <button class="btn-ico" onclick="openSett()" title="Settings">⚙️</button>
+    <button class="btn btn-p" id="scanBtn" onclick="scanAll()">🔍 SCAN ALL</button>
+  </div>
+</header>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="main">
+
+  <!-- Scan log -->
+  <div id="scanLog" style="display:none" class="scan-log"></div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="stat-ico" style="background:#F5F3FF">📊</div><div><div class="stat-val" id="sT">0</div><div class="stat-lbl">Total Fetched</div></div></div>
+    <div class="stat"><div class="stat-ico" style="background:var(--hot-bg)">🔥</div><div><div class="stat-val" id="sH">0</div><div class="stat-lbl">HOT Leads</div></div></div>
+    <div class="stat"><div class="stat-ico" style="background:var(--warm-bg)">🌡️</div><div><div class="stat-val" id="sW">0</div><div class="stat-lbl">WARM Leads</div></div></div>
+    <div class="stat"><div class="stat-ico" style="background:var(--new-bg)">🆕</div><div><div class="stat-val" id="sN">0</div><div class="stat-lbl">NEW Leads</div></div></div>
+  </div>
+
+  <!-- 3-col -->
+  <div class="grid3">
+
+    <!-- LEFT: sources -->
+    <div>
+      <div class="src-panel">
+        <div class="src-hdr">📡 Sources</div>
+        <div class="stab active" onclick="setSrc('reddit')"  id="stab-reddit"><div class="stab-ico">🟠</div><div style="flex:1"><div class="stab-name">Reddit</div><div class="stab-desc">Multiple subreddits</div></div><div class="stab-cnt" id="sb-reddit">0</div></div>
+        <div class="stab"        onclick="setSrc('rss')"     id="stab-rss">   <div class="stab-ico">📰</div><div style="flex:1"><div class="stab-name">RSS News</div><div class="stab-desc">Trade feeds</div></div><div class="stab-cnt" id="sb-rss">0</div></div>
+        <div class="stab"        onclick="setSrc('youtube')" id="stab-youtube"><div class="stab-ico">▶️</div><div style="flex:1"><div class="stab-name">YouTube</div><div class="stab-desc">Comments</div></div><div class="stab-cnt" id="sb-youtube">0</div></div>
+        <div class="stab"        onclick="setSrc('telegram')" id="stab-telegram"><div class="stab-ico">✈️</div><div style="flex:1"><div class="stab-name">Telegram</div><div class="stab-desc">Public channels</div></div><div class="stab-cnt" id="sb-telegram">0</div></div>
+        <div class="stab"        onclick="setSrc('manual')"  id="stab-manual"><div class="stab-ico">✍️</div><div style="flex:1"><div class="stab-name">Manual</div><div class="stab-desc">Paste &amp; analyze</div></div><div class="stab-cnt" id="sb-manual">0</div></div>
+      </div>
+      <div id="cfgPanel"></div>
+    </div>
+
+    <!-- MIDDLE: leads -->
+    <div class="leads-col">
+      <div class="leads-tb">
+        <div class="leads-n"><span id="leadsN">0</span> Leads</div>
+        <div class="fpills">
+          <button class="fp fall active" onclick="setFilt('all',this)">All</button>
+          <button class="fp" onclick="setFilt('HOT',this)">🔥 HOT</button>
+          <button class="fp" onclick="setFilt('WARM',this)">🌡 WARM</button>
+          <button class="fp" onclick="setFilt('NEW',this)">🆕 NEW</button>
+          <button class="fp" onclick="setFilt('PEND',this)">⏳ Pending</button>
+        </div>
+      </div>
+      <div class="leads-list" id="leadsList">
+        <div class="empty"><div class="empty-ico">🔍</div><div class="empty-t">No leads yet</div><div style="font-size:12px">Click <strong>SCAN ALL</strong> to start hunting.</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: detail -->
+    <div class="dp" id="dp">
+      <div class="dp-empty"><div class="dp-tico">👆</div><div class="dp-tt">Select a lead</div><div class="dp-ts">Click any lead card to view AI analysis and outreach copy.</div></div>
+    </div>
+
+  </div><!-- /grid3 -->
+</main>
+
+<!-- ═══════════ SETTINGS MODAL ═══════════ -->
+<div class="ov" id="settOv">
+  <div class="modal">
+    <div class="mhdr"><div class="mtit">⚙️ Settings</div><button class="mx" onclick="closeSett()">✕</button></div>
+    <div class="mbody">
+      <div>
+        <div class="sg-t">🤖 Anthropic API Key</div>
+        <div class="sf"><label>API Key (saved to browser)</label><input type="password" class="inp" id="sAI" placeholder="sk-ant-api03-…"></div>
+        <div class="anote">🔒 Saved to localStorage. Used to classify HOT/WARM/NEW. Posts are fetched and shown even without it.</div>
+      </div>
+      <div>
+        <div class="sg-t">🟠 Reddit</div>
+        <div class="sf"><label>Subreddits (no r/, comma-separated)</label><input type="text" class="inp" id="sSubs" placeholder="tradeshow,exhibitions,eventprofs,b2b,Dubai,saudiarabia"></div>
+      </div>
+      <div>
+        <div class="sg-t">▶️ YouTube</div>
+        <div class="sf"><label>YouTube Data API v3 Key</label><input type="password" class="inp" id="sYTK" placeholder="AIza…"></div>
+        <div class="sf"><label>Search Query</label><input type="text" class="inp" id="sYTQ" placeholder="exhibition booth MENA 2026"></div>
+      </div>
+      <div>
+        <div class="sg-t">✈️ Telegram</div>
+        <div class="sf"><label>Public channels (comma-separated, no @)</label><input type="text" class="inp" id="sTG" placeholder="exhibitionsmena"></div>
+      </div>
+    </div>
+    <div class="mftr">
+      <button class="btn btn-s" onclick="closeSett()">Cancel</button>
+      <button class="btn btn-p" onclick="saveSett()">💾 Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<div class="twrap" id="tw"></div>
+
+<!-- ═══════════ SCRIPT ═══════════ -->
+<script>
+'use strict';
+
+/* ── PROXY RULES ──────────────────────────────────────
+   GET  requests → api.allorigins.win/raw?url=TARGET
+   POST Anthropic → corsproxy.io/?https://api.anthropic.com/v1/messages
+───────────────────────────────────────────────────── */
+const AO  = u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`;
+const ANT = 'https://corsproxy.io/?https://api.anthropic.com/v1/messages';
+
+/* ── STATE ──────────────────────────────────────────── */
+const S = {
+  leads:[], sel:null, src:'reddit', filt:'all',
+  scanning:false, autoTimer:null, autoSec:90,
+  platform:'LinkedIn',
+  cnt:{reddit:0,rss:0,youtube:0,telegram:0,manual:0},
+  cfg:{ai:'',ytk:'',ytq:'exhibition booth MENA 2026',
+       subs:'tradeshow,exhibitions,eventprofs,b2b,Dubai,saudiarabia',tg:''}
+};
+const CSTORE = {};
+
+/* ── UTILS ──────────────────────────────────────────── */
+const $  = id => document.getElementById(id);
+const h  = s  => s==null?'':(s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+function tAgo(ts){
+  const d=Date.now()-ts, m=Math.floor(d/60000), hr=Math.floor(d/3600000), dy=Math.floor(d/86400000);
+  if(m<1)return'just now';if(m<60)return m+'m ago';if(hr<24)return hr+'h ago';return dy+'d ago';
+}
+function toast(msg,type=''){
+  const w=$('tw'),t=document.createElement('div');
+  t.className='toast'+(type?' '+type:'');t.textContent=msg;w.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='.3s';setTimeout(()=>t.remove(),300);},4200);
+}
+function dlog(msg){console.log('[HUNTER]',msg);}
+
+/* ── FETCH WITH TIMEOUT ────────────────────────────── */
+function fetchT(url,opts={},ms=15000){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  return fetch(url,{...opts,signal:c.signal})
+    .then(r=>{clearTimeout(t);return r;})
+    .catch(e=>{clearTimeout(t);throw e.name==='AbortError'?new Error('Timeout 15s'):e;});
+}
+
+/* ── STATUS HELPERS ────────────────────────────────── */
+function setSpin(id,msg){const e=$(id);if(e)e.innerHTML=`<div class="fst"><div class="sp"></div>${h(msg)}</div>`;}
+function setOk(id,msg)  {const e=$(id);if(e)e.innerHTML=`<div class="fst ok">✓ ${h(msg)}</div>`;}
+function setErr(id,msg) {const e=$(id);if(e)e.innerHTML=`<div class="fst err">⚠️ ${h(msg)}</div>`;}
+function clrSt(id)      {const e=$(id);if(e)e.innerHTML='';}
+
+/* ── SETTINGS ──────────────────────────────────────── */
+function loadCfg(){
+  try{const v=localStorage.getItem('ab2bh_cfg');if(v)Object.assign(S.cfg,JSON.parse(v));}catch(e){}
+}
+function saveCfg(){localStorage.setItem('ab2bh_cfg',JSON.stringify(S.cfg));}
+
+function openSett(){
+  loadCfg();
+  $('sAI').value=S.cfg.ai||'';$('sYTK').value=S.cfg.ytk||'';
+  $('sYTQ').value=S.cfg.ytq||'';$('sSubs').value=S.cfg.subs||'';$('sTG').value=S.cfg.tg||'';
+  $('settOv').classList.add('open');
+}
+function closeSett(){$('settOv').classList.remove('open');}
+$('settOv').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSett();});
+
+function saveSett(){
+  S.cfg.ai  =$('sAI').value.trim();
+  S.cfg.ytk =$('sYTK').value.trim();
+  S.cfg.ytq =$('sYTQ').value.trim()||'exhibition booth MENA 2026';
+  S.cfg.subs=$('sSubs').value.trim()||'tradeshow,exhibitions,eventprofs,b2b,Dubai,saudiarabia';
+  S.cfg.tg  =$('sTG').value.trim();
+  saveCfg();closeSett();toast('Settings saved ✓','ok');renderCfg();
+}
+
+/* ── SOURCE TABS ───────────────────────────────────── */
+function setSrc(s){
+  S.src=s;
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  $('stab-'+s).classList.add('active');
+  renderCfg();
+}
+
+function renderCfg(){
+  const p=$('cfgPanel');
+  if     (S.src==='reddit')  p.innerHTML=cfgReddit();
+  else if(S.src==='rss')     p.innerHTML=cfgRSS();
+  else if(S.src==='youtube') p.innerHTML=cfgYT();
+  else if(S.src==='telegram')p.innerHTML=cfgTG();
+  else                        p.innerHTML=cfgManual();
+  if(S.src==='reddit')bindChips();
+}
+
+function cfgReddit(){
+  const subs=parseSubs();
+  return`<div class="cfg-card">
+    <div class="cfg-hdr"><span class="cfg-title">🟠 Reddit Scanner</span><button class="btn btn-p btn-sm" onclick="fetchReddit()">Scan Now</button></div>
+    <div class="chips" id="subCh">${subs.map(s=>`<div class="chip on" data-s="${h(s)}">r/${h(s)}</div>`).join('')}</div>
+    <div style="padding:8px 14px;font-size:10px;color:var(--muted)">Proxy: allorigins.win/raw → reddit.com/r/SUB/new.json</div>
+    <div id="rSt"></div></div>`;
+}
+function cfgRSS(){
+  return`<div class="cfg-card">
+    <div class="cfg-hdr"><span class="cfg-title">📰 RSS Feeds</span><button class="btn btn-p btn-sm" onclick="fetchRSS()">Fetch Now</button></div>
+    <div style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+      <div class="feed-row">📰 tradeshownews.com/feed/</div>
+      <div class="feed-row">📰 exhibitoronline.com/rss/</div>
+    </div>
+    <div id="rssSt"></div></div>`;
+}
+function cfgYT(){
+  const hasKey=!!S.cfg.ytk;
+  return`<div class="cfg-card">
+    <div class="cfg-hdr"><span class="cfg-title">▶️ YouTube</span>${hasKey?`<button class="btn btn-p btn-sm" onclick="fetchYT()">Scan Now</button>`:''}</div>
+    <div style="padding:16px 14px;text-align:center;color:var(--muted)">
+      <div style="font-size:32px;margin-bottom:10px">🔑</div>
+      <div style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;color:var(--text);margin-bottom:8px">${hasKey?'✓ API Key Set':'YouTube API Key Required'}</div>
+      <div style="font-size:12px;line-height:1.55;margin-bottom:12px">${hasKey?`Query: <em>${h(S.cfg.ytq)}</em>`:'Add your YouTube Data API v3 key in Settings.'}</div>
+      ${!hasKey?`<button class="btn btn-p btn-sm" onclick="openSett()">⚙️ Open Settings</button>`:''}
+    </div>
+    <div id="ytSt"></div></div>`;
+}
+function cfgTG(){
+  return`<div class="cfg-card">
+    <div class="cfg-hdr"><span class="cfg-title">✈️ Telegram</span><button class="btn btn-p btn-sm" onclick="fetchTG()">Fetch</button></div>
+    <div class="cfg-body">
+      <div class="fl">Public Channel Name (no @)</div>
+      <input type="text" class="inp" id="tgCh" value="${h(S.cfg.tg||'')}" placeholder="e.g. exhibitionsmena">
+      <div style="font-size:10px;color:var(--muted);margin-top:6px">Proxy: allorigins.win/raw → t.me/s/CHANNEL</div>
+    </div>
+    <div id="tgSt"></div></div>`;
+}
+function cfgManual(){
+  const P=S.platform;
+  return`<div class="cfg-card">
+    <div class="cfg-hdr"><span class="cfg-title">✍️ Manual Analysis</span></div>
+    <div class="cfg-body">
+      <div class="fl">Platform</div>
+      <div class="platg">
+        <button class="platb ${P==='LinkedIn'  ?'active':''}" onclick="setPl('LinkedIn',this)">💼 LinkedIn</button>
+        <button class="platb ${P==='Instagram' ?'active':''}" onclick="setPl('Instagram',this)">📸 Instagram</button>
+        <button class="platb ${P==='Facebook'  ?'active':''}" onclick="setPl('Facebook',this)">👥 Facebook</button>
+        <button class="platb ${P==='X'         ?'active':''}" onclick="setPl('X',this)">🐦 X / Twitter</button>
+      </div>
+      <div class="fl">Paste Post / Comment</div>
+      <textarea class="ta" id="manTxt" placeholder="Paste the post or comment here…"></textarea>
+      <div class="fl" style="margin-top:9px">Username (optional)</div>
+      <input type="text" class="inp" id="manUsr" placeholder="@username or company name">
+      <button class="btn btn-p" style="width:100%;margin-top:10px;justify-content:center" onclick="analyzeManual()">🤖 Analyze with AI</button>
+    </div>
+    <div id="manSt"></div></div>`;
+}
+
+function bindChips(){document.querySelectorAll('#subCh .chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));}
+function parseSubs(){return(S.cfg.subs||'tradeshow,exhibitions,eventprofs,b2b,Dubai,saudiarabia').split(',').map(s=>s.trim()).filter(Boolean);}
+function getActiveSubs(){const ch=[...document.querySelectorAll('#subCh .chip.on')];return ch.length?ch.map(c=>c.dataset.s):parseSubs();}
+function setPl(p,btn){S.platform=p;document.querySelectorAll('.platb').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+
+/* ═══════════════════════════════════════════════════
+   ─── REDDIT FETCH ──────────────────────────────────
+   URL: allorigins.win/raw?url=reddit.com/r/SUB/new.json
+═══════════════════════════════════════════════════ */
+async function fetchReddit(){
+  const subs=getActiveSubs();
+  setSpin('rSt',`Connecting… (${subs.length} subreddits)`);
+  dlog('Reddit: '+subs.join(', '));
+  let all=[],errs=[];
+
+  for(const sub of subs){
+    setSpin('rSt',`Fetching r/${sub}…`);
+    const url=AO(`https://www.reddit.com/r/${sub}/new.json?limit=20`);
+    dlog('Reddit GET '+url);
+    try{
+      const res=await fetchT(url,{headers:{Accept:'application/json'}},15000);
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const txt=await res.text();
+      dlog(`Reddit r/${sub}: ${txt.length} bytes`);
+      const json=JSON.parse(txt);
+      const kids=json?.data?.children||[];
+      dlog(`Reddit r/${sub}: ${kids.length} posts`);
+      kids.forEach(c=>{
+        const p=c.data||{};if(!p.id)return;
+        all.push({id:'r_'+p.id,source:'Reddit',sub:p.subreddit||sub,
+          user:'u/'+(p.author||'?'),
+          title:p.title||'',
+          text:p.selftext?`${p.title}\n\n${p.selftext}`:p.title||'',
+          url:p.permalink?'https://reddit.com'+p.permalink:'',
+          ts:(p.created_utc||Date.now()/1000)*1000});
+      });
+    }catch(e){errs.push(`r/${sub}: ${e.message.slice(0,60)}`);dlog('Reddit ERR r/'+sub+': '+e.message);}
+  }
+
+  if(!all.length&&errs.length){setErr('rSt',errs[0]);return{ok:false,count:0};}
+  if(errs.length)setErr('rSt',errs.slice(0,2).join(' | '));
+
+  const novel=all.filter(p=>!S.leads.find(l=>l.id===p.id));
+  if(!novel.length){setOk('rSt',`${all.length} posts — all already loaded`);return{ok:true,count:0};}
+
+  toast(`Got ${novel.length} posts from Reddit`,'ok');
+  setOk('rSt',`Fetched ${all.length} posts — analyzing ${novel.length}…`);
+  novel.forEach(p=>addLead({...p,analysis:null},'reddit'));
+  batchAnalyze(novel,'reddit').then(()=>setOk('rSt',`Reddit done ✓ — ${novel.length} posts`));
+  return{ok:true,count:novel.length};
+}
+
+/* ═══════════════════════════════════════════════════
+   ─── RSS FETCH ─────────────────────────────────────
+   URL: allorigins.win/raw?url=FEED_URL
+═══════════════════════════════════════════════════ */
+async function fetchRSS(){
+  setSpin('rssSt','Fetching RSS feeds…');
+  const feeds=[
+    {url:'https://www.tradeshownews.com/feed/',name:'TradeShowNews'},
+    {url:'https://www.exhibitoronline.com/rss/',name:'ExhibitorOnline'}
+  ];
+  let all=[],errs=[];
+
+  for(const fd of feeds){
+    setSpin('rssSt',`Fetching ${fd.name}…`);
+    const proxyUrl=AO(fd.url);
+    dlog('RSS GET '+proxyUrl);
+    try{
+      const res=await fetchT(proxyUrl,{},15000);
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const txt=await res.text();
+      dlog(`RSS ${fd.name}: ${txt.length} bytes`);
+      const xml=new DOMParser().parseFromString(txt,'application/xml');
+      const items=[...xml.querySelectorAll('item'),...xml.querySelectorAll('entry')];
+      dlog(`RSS ${fd.name}: ${items.length} items`);
+      items.forEach((it,i)=>{
+        const title=(it.querySelector('title')?.textContent||'').trim();
+        const link=(it.querySelector('link')?.textContent||it.querySelector('link')?.getAttribute('href')||'').trim();
+        const desc=(it.querySelector('description')?.textContent||it.querySelector('summary')?.textContent||'').replace(/<[^>]*>/g,'').trim().slice(0,350);
+        const pub=it.querySelector('pubDate')?.textContent||it.querySelector('published')?.textContent||'';
+        if(!title)return;
+        all.push({id:'rss_'+fd.name+'_'+i,source:'RSS',sub:fd.name,user:fd.name,
+          title,text:title+(desc?'. '+desc:''),url:link,
+          ts:pub?new Date(pub).getTime():Date.now()});
+      });
+    }catch(e){errs.push(`${fd.name}: ${e.message.slice(0,60)}`);dlog('RSS ERR '+fd.name+': '+e.message);}
+  }
+
+  if(errs.length&&!all.length){setErr('rssSt',errs.join(' | '));return{ok:false,count:0};}
+  if(errs.length)setErr('rssSt',errs.join(' | '));
+
+  const novel=all.filter(i=>!S.leads.find(l=>l.id===i.id));
+  if(!novel.length){setOk('rssSt',`${all.length} articles — all already loaded`);return{ok:true,count:0};}
+
+  toast(`Got ${novel.length} articles from RSS`,'ok');
+  setOk('rssSt',`Fetched ${all.length} articles — analyzing ${novel.length}…`);
+  novel.forEach(i=>addLead({...i,analysis:null},'rss'));
+  batchAnalyze(novel,'rss').then(()=>setOk('rssSt',`RSS done ✓ — ${novel.length} articles`));
+  return{ok:true,count:novel.length};
+}
+
+/* ═══════════════════════════════════════════════════
+   ─── YOUTUBE (direct API — no proxy needed) ────────
+═══════════════════════════════════════════════════ */
+async function fetchYT(){
+  if(!S.cfg.ytk){setErr('ytSt','Add YouTube API key in Settings');return{ok:false,count:0};}
+  const q=S.cfg.ytq||'exhibition booth MENA 2026';
+  setSpin('ytSt','Searching YouTube…');
+  try{
+    const sr=await fetchT(`https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(q)}&type=video&maxResults=10&key=${S.cfg.ytk}`);
+    if(!sr.ok)throw new Error('YouTube API '+sr.status);
+    const vids=(await sr.json()).items||[];
+    let comments=[];
+    for(const v of vids.slice(0,5)){
+      try{
+        const cr=await fetchT(`https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId=${v.id.videoId}&maxResults=20&key=${S.cfg.ytk}`);
+        if(!cr.ok)continue;
+        (await cr.json()).items?.forEach(c=>{
+          const cs=c.snippet.topLevelComment.snippet;
+          comments.push({id:'yt_'+c.id,source:'YouTube',sub:v.snippet.title.slice(0,40),
+            user:cs.authorDisplayName,title:v.snippet.title,
+            text:cs.textDisplay.replace(/<[^>]*>/g,'').slice(0,600),
+            url:`https://youtube.com/watch?v=${v.id.videoId}`,
+            ts:new Date(cs.publishedAt).getTime()});
+        });
+      }catch(e){}
+    }
+    const novel=comments.filter(c=>!S.leads.find(l=>l.id===c.id));
+    if(!novel.length){setOk('ytSt','No new comments');return{ok:true,count:0};}
+    toast(`Got ${novel.length} YouTube comments`,'ok');
+    novel.forEach(c=>addLead({...c,analysis:null},'youtube'));
+    batchAnalyze(novel,'youtube').then(()=>setOk('ytSt',`YouTube done ✓ — ${novel.length} comments`));
+    return{ok:true,count:novel.length};
+  }catch(e){setErr('ytSt',e.message);return{ok:false,count:0};}
+}
+
+/* ═══════════════════════════════════════════════════
+   ─── TELEGRAM FETCH ────────────────────────────────
+   URL: allorigins.win/raw?url=t.me/s/CHANNEL
+═══════════════════════════════════════════════════ */
+async function fetchTG(){
+  const ch=($('tgCh')||{}).value?.trim()||S.cfg.tg?.split(',')[0]?.trim();
+  if(!ch){setErr('tgSt','Enter a channel name first');return{ok:false,count:0};}
+  return _fetchTGCh(ch,'tgSt');
+}
+
+async function _fetchTGCh(ch,stId){
+  if(stId)setSpin(stId,`Fetching @${ch}…`);
+  const url=AO(`https://t.me/s/${ch}`);
+  dlog('Telegram GET '+url);
+  try{
+    const res=await fetchT(url,{},15000);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const txt=await res.text();
+    dlog(`Telegram @${ch}: ${txt.length} bytes`);
+    const doc=new DOMParser().parseFromString(txt,'text/html');
+    const msgs=[...doc.querySelectorAll('.tgme_widget_message')];
+    dlog(`Telegram @${ch}: ${msgs.length} messages`);
+    const items=msgs.map((m,i)=>{
+      const tEl=m.querySelector('.tgme_widget_message_text');
+      const dEl=m.querySelector('time');
+      const lEl=m.querySelector('a.tgme_widget_message_date');
+      const body=(tEl?.innerText||tEl?.textContent||'').trim().slice(0,700);
+      return{id:`tg_${ch}_${i}`,source:'Telegram',sub:'@'+ch,user:'@'+ch,
+        title:'Telegram @'+ch,text:body,url:lEl?.href||`https://t.me/${ch}`,
+        ts:dEl?.getAttribute('datetime')?new Date(dEl.getAttribute('datetime')).getTime():Date.now()};
+    }).filter(m=>m.text.length>5);
+    const novel=items.filter(i=>!S.leads.find(l=>l.id===i.id));
+    if(!novel.length){if(stId)setOk(stId,`${items.length} messages — all loaded`);return{ok:true,count:0};}
+    toast(`Got ${novel.length} messages from @${ch}`,'ok');
+    if(stId)setOk(stId,`Fetched ${items.length} msgs — analyzing ${novel.length}…`);
+    novel.forEach(i=>addLead({...i,analysis:null},'telegram'));
+    batchAnalyze(novel,'telegram').then(()=>{if(stId)setOk(stId,`Telegram done ✓ — ${novel.length} msgs`);});
+    return{ok:true,count:novel.length};
+  }catch(e){
+    if(stId)setErr(stId,e.message);
+    dlog('Telegram ERR @'+ch+': '+e.message);
+    return{ok:false,count:0};
+  }
+}
+
+/* ─── MANUAL ANALYSIS ─────────────────────────────── */
+async function analyzeManual(){
+  const text=($('manTxt')||{}).value?.trim();
+  const user=($('manUsr')||{}).value?.trim()||'Anonymous';
+  if(!text){toast('Paste some text first','warn');return;}
+  if(!S.cfg.ai){setErr('manSt','Add API key in Settings first');return;}
+  setSpin('manSt','Analyzing…');
+  const item={id:'m_'+Date.now(),source:S.platform,sub:S.platform,user,
+    title:S.platform+' — '+user,text,url:'',ts:Date.now()};
+  try{
+    addLead({...item,analysis:null},'manual');
+    const a=await callAI(item);
+    updateAnalysis(item.id,a);
+    clrSt('manSt');
+    if($('manTxt'))$('manTxt').value='';
+    toast('Analysis complete! ✓','ok');
+  }catch(e){setErr('manSt',e.message);}
+}
+
+/* ═══════════════════════════════════════════════════
+   ─── AI ANALYSIS ───────────────────────────────────
+   POST → corsproxy.io → api.anthropic.com/v1/messages
+═══════════════════════════════════════════════════ */
+const AI_SYS=`You are AladdinB2B Hunter — B2B sales intelligence for AladdinB2B, exhibition management in Amman, Jordan, serving UAE, Saudi Arabia, Qatar, Egypt, Morocco, North Africa. Services: booth design (50-500sqm), event management, attendee acquisition, pre-event marketing, lead capture, logistics. Events: GITEX, LEAP, Cityscape, Arab Health, Big5, ADIPEC.
+HOT(75-100): pain now+searching vendor+event<3mo+C-level+budget. WARM(40-74): interest+upcoming event. NEW(1-39): casual.
+Return ONLY valid JSON: {"isRelevant":true,"status":"HOT","score":82,"signalSummary":"2-3 sentences","painPoint":"one sentence","publicReply":"2-3 helpful sentences mentioning AladdinB2B naturally","directMessage":"2 sentences personalized soft CTA","language":"en"}
+isRelevant:false if unrelated to B2B exhibitions. Arabic post→reply Arabic.`;
+
+async function callAI(item){
+  if(!S.cfg.ai)throw new Error('No API key');
+  const content=`SOURCE:${item.source}\nUSER:${item.user}\nTITLE:${item.title||''}\nCONTENT:\n${item.text}\nURL:${item.url||''}`;
+  dlog('AI: POST '+ANT+' for '+item.user);
+  const r=await fetchT(ANT,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':S.cfg.ai,'anthropic-version':'2023-06-01'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:700,
+      messages:[{role:'user',content:AI_SYS+'\n\n---\n'+content}]})
+  },15000);
+  if(!r.ok){const e=await r.text().catch(()=>'');throw new Error('API '+r.status+': '+e.slice(0,100));}
+  const d=await r.json();
+  const raw=d.content?.[0]?.text||'';
+  const m=raw.match(/\{[\s\S]*\}/);
+  if(!m)throw new Error('No JSON in AI response');
+  return JSON.parse(m[0]);
+}
+
+async function batchAnalyze(items,srcKey){
+  if(!S.cfg.ai){dlog('No AI key — items shown as PENDING');return;}
+  dlog('AI: batch '+items.length+' items from '+srcKey);
+  for(let i=0;i<items.length;i+=3){
+    await Promise.allSettled(items.slice(i,i+3).map(async item=>{
+      try{const a=await callAI(item);updateAnalysis(item.id,a);}
+      catch(e){dlog('AI ERR for '+item.user+': '+e.message);}
+    }));
+    if(i+3<items.length)await sleep(700);
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   ─── SCAN ALL ──────────────────────────────────────
+═══════════════════════════════════════════════════ */
+async function scanAll(){
+  if(S.scanning)return;
+  S.scanning=true;
+  const btn=$('scanBtn');
+  btn.innerHTML='<div class="sp" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></div> Scanning…';
+  btn.disabled=true;
+  setBar('scanning','Scanning…');
+  dlog('SCAN ALL started');
+
+  const results=[];
+  results.push(await fetchReddit().catch(e=>({ok:false,count:0,err:e.message})));
+  results.push(await fetchRSS()   .catch(e=>({ok:false,count:0,err:e.message})));
+  if(S.cfg.ytk)results.push(await fetchYT().catch(e=>({ok:false,count:0,err:e.message})));
+  else results.push({ok:true,count:0,skipped:true});
+  const chs=(S.cfg.tg||'').split(',').map(c=>c.trim()).filter(Boolean);
+  for(const ch of chs)results.push(await _fetchTGCh(ch,'').catch(e=>({ok:false,count:0})));
+
+  const labels=['Reddit','RSS','YouTube',...chs.map(c=>'@'+c)];
+  const parts=results.map((r,i)=>{
+    if(r.skipped)return`<span class="sl-sk">${labels[i]}: no key</span>`;
+    if(!r.ok)   return`<span class="sl-err">${labels[i]}: failed</span>`;
+    return`<span class="sl-ok">${labels[i]}: +${r.count}</span>`;
+  });
+  const logEl=$('scanLog');
+  logEl.style.display='flex';
+  logEl.innerHTML='📊 &nbsp;'+parts.join(' &nbsp;|&nbsp; ')+`&nbsp;&nbsp;<span style="margin-left:auto;font-size:11px">${new Date().toLocaleTimeString()}</span>`;
+
+  const total=results.reduce((a,r)=>a+(r?.count||0),0);
+  dlog('SCAN ALL done — '+total+' new items');
+  S.scanning=false;
+  btn.innerHTML='🔍 SCAN ALL';btn.disabled=false;
+  setBar('idle','Ready');
+  toast(total?`Scan done — ${total} new items ✓`:'Scan done — no new items',total?'ok':'');
+}
+
+/* ── LEAD MANAGEMENT ────────────────────────────────── */
+function addLead(lead,srcKey){
+  if(S.leads.find(l=>l.id===lead.id))return;
+  S.leads.unshift(lead);
+  S.cnt[srcKey]=(S.cnt[srcKey]||0)+1;
+  const b=$('sb-'+srcKey);if(b)b.textContent=S.cnt[srcKey];
+  updateStats();renderLeads();
+}
+
+function updateAnalysis(id,analysis){
+  const idx=S.leads.findIndex(l=>l.id===id);
+  if(idx!==-1)S.leads[idx]={...S.leads[idx],analysis};
+  if(S.sel?.id===id){S.sel={...S.sel,analysis};renderDetail();}
+  updateStats();renderLeads();
+}
+
+function updateStats(){
+  const an=S.leads.filter(l=>l.analysis&&l.analysis.isRelevant!==false);
+  $('sT').textContent=S.leads.length;
+  $('sH').textContent=an.filter(l=>l.analysis.status==='HOT').length;
+  $('sW').textContent=an.filter(l=>l.analysis.status==='WARM').length;
+  $('sN').textContent=an.filter(l=>l.analysis.status==='NEW').length;
+  $('leadsN').textContent=getFiltered().length;
+}
+
+function getFiltered(){
+  return S.leads.filter(l=>{
+    if(l.analysis?.isRelevant===false)return false;
+    if(S.filt==='all')return true;
+    if(S.filt==='PEND')return!l.analysis;
+    return l.analysis?.status===S.filt;
+  });
+}
+
+function setFilt(f,btn){
+  S.filt=f;
+  document.querySelectorAll('.fp').forEach(p=>{p.classList.remove('active','fall');});
+  btn.classList.add('active');if(f==='all')btn.classList.add('fall');
+  renderLeads();updateStats();
+}
+
+/* ── RENDER LEADS ──────────────────────────────────── */
+function renderLeads(){
+  const list=$('leadsList'),fl=getFiltered();
+  $('leadsN').textContent=fl.length;
+  if(!fl.length){
+    list.innerHTML=`<div class="empty"><div class="empty-ico">🔍</div><div class="empty-t">No leads</div><div style="font-size:12px">${S.filt!=='all'?'Try "All" filter.':'Click SCAN ALL to start.'}</div></div>`;
+    return;
+  }
+  list.innerHTML=fl.map(renderCard).join('');
+}
+
+function renderCard(l){
+  const a=l.analysis,sel=S.sel?.id===l.id,t=tAgo(l.ts);
+  const emo=a?.status==='HOT'?'🔥':a?.status==='WARM'?'🌡':'🆕';
+  if(!a){
+    return`<div class="lc${sel?' sel':''}" onclick="pickLead('${l.id}')">
+      <div class="lc-top"><span class="badge PEND">⏳ PENDING</span><span class="srcb">${h(l.source)}</span>
+        ${l.sub&&l.sub!==l.source?`<span class="srcb">${h(l.sub)}</span>`:''}
+        ${S.cfg.ai?`<div class="lc-ana" style="margin-left:auto"><div class="sp sm"></div>Analyzing</div>`:`<span style="font-size:10px;color:var(--brand);font-weight:700;margin-left:auto">Add API key →</span>`}
+      </div>
+      <div class="lc-user">${h(l.user)}</div>
+      <div class="lc-sum">${h((l.title||l.text||'').slice(0,130))}</div>
+      <div class="lc-foot"><span class="lc-time">${t}</span>${l.url?`<a href="${h(l.url)}" target="_blank" class="lc-view" onclick="event.stopPropagation()">View ↗</a>`:''}</div>
+    </div>`;
+  }
+  if(a.isRelevant===false)return'';
+  const st=a.status||'NEW';
+  return`<div class="lc${sel?' sel':''}" onclick="pickLead('${l.id}')">
+    <div class="lc-top">
+      <span class="badge ${st}">${emo} ${st}</span>
+      <span class="srcb">${h(l.source)}</span>
+      ${l.sub&&l.sub!==l.source?`<span class="srcb">${h(l.sub)}</span>`:''}
+      <span class="lc-score">${a.score}</span>
+    </div>
+    <div class="lc-user">${h(l.user)}</div>
+    <div class="lc-sum">${h(a.signalSummary||(l.text||'').slice(0,130))}</div>
+    <div class="lc-foot">
+      <span class="lc-time">${t}</span>
+      ${l.url?`<a href="${h(l.url)}" target="_blank" class="lc-view" onclick="event.stopPropagation()">View ↗</a>`:''}
+    </div>
+  </div>`;
+}
+
+function pickLead(id){
+  S.sel=S.leads.find(l=>l.id===id)||null;
+  renderLeads();renderDetail();
+}
+
+/* ── RENDER DETAIL PANEL ───────────────────────────── */
+function renderDetail(){
+  const panel=$('dp'),l=S.sel;
+  if(!l){panel.innerHTML=`<div class="dp-empty"><div class="dp-tico">👆</div><div class="dp-tt">Select a lead</div><div class="dp-ts">Click any card to view AI analysis and outreach copy.</div></div>`;return;}
+  if(!l.analysis){
+    panel.innerHTML=`<div class="dp-empty">
+      <div class="dp-tico">${S.cfg.ai?'⏳':'🔑'}</div>
+      <div class="dp-tt">${S.cfg.ai?'Analyzing…':'API Key Required'}</div>
+      <div class="dp-ts">${S.cfg.ai?'AI is scoring this post — panel updates automatically.':'Add your Anthropic API key in ⚙️ Settings to enable scoring.'}</div>
+      <div style="margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.5;max-width:280px;text-align:left"><strong>Raw text:</strong><br>${h((l.text||'').slice(0,220))}…</div>
+      ${!S.cfg.ai?`<button class="btn btn-p" style="margin-top:16px" onclick="openSett()">⚙️ Open Settings</button>`:''}
+    </div>`;return;
+  }
+  const a=l.analysis;
+  if(a.isRelevant===false){panel.innerHTML=`<div class="dp-empty"><div class="dp-tico">🚫</div><div class="dp-tt">Not Relevant</div><div class="dp-ts">AI found no B2B exhibition opportunity for AladdinB2B in this post.</div></div>`;return;}
+  const st=a.status||'NEW',emo=st==='HOT'?'🔥':st==='WARM'?'🌡️':'🆕',k=l.id;
+  CSTORE[k+'_s']=a.signalSummary||'';
+  CSTORE[k+'_p']=a.painPoint||'';
+  CSTORE[k+'_r']=a.publicReply||'';
+  CSTORE[k+'_d']=a.directMessage||'';
+  panel.innerHTML=`<div class="dp-body">
+    <div class="dp-hdr">
+      <div class="dp-emo">${emo}</div>
+      <div class="dp-meta">
+        <div class="dp-user">${h(l.user)}</div>
+        <div class="dp-badges">
+          <span class="badge ${st}">${st}</span><span class="srcb">${h(l.source)}</span>
+          ${l.sub&&l.sub!==l.source?`<span class="srcb">${h(l.sub)}</span>`:''}
+          <span class="srcb">${tAgo(l.ts)}</span>
+        </div>
+      </div>
+      <div class="dp-score"><div class="dp-sn">${a.score}</div><div class="dp-sl">Score</div></div>
+    </div>
+    <div class="dsec"><div class="dlbl">📡 Signal Summary</div>
+      <div class="dbox" style="padding-right:52px">${h(a.signalSummary||'—')}<button class="cpb" onclick="doCopy('${k}_s',this)">Copy</button></div></div>
+    <div class="dsec"><div class="dlbl">⚡ Pain Point</div>
+      <div class="dbox hbx" style="padding-right:52px">${h(a.painPoint||'—')}<button class="cpb" onclick="doCopy('${k}_p',this)">Copy</button></div></div>
+    <div class="dsec"><div class="dlbl">💬 Public Reply</div>
+      <div class="dbox" style="padding-right:52px">${h(a.publicReply||'—')}<button class="cpb" onclick="doCopy('${k}_r',this)">Copy</button></div></div>
+    <div class="dsec"><div class="dlbl">✉️ Direct Message</div>
+      <div class="dbox gbx" style="padding-right:52px">${h(a.directMessage||'—')}<button class="cpb" onclick="doCopy('${k}_d',this)">Copy</button></div></div>
+    ${l.url?`<a href="${h(l.url)}" target="_blank" class="vpb">↗ View Original Post</a>`:''}
+    ${l.text?`<div class="dsec" style="margin-top:12px"><div class="dlbl">📝 Original Text</div>
+      <div class="dbox"><div class="orig-txt">${h(l.text.slice(0,600))}${l.text.length>600?'…':''}</div></div></div>`:''}
+  </div>`;
+}
+
+async function doCopy(k,btn){
+  try{
+    await navigator.clipboard.writeText(CSTORE[k]||'');
+    btn.textContent='✓ Copied!';btn.classList.add('done');
+    setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('done');},2200);
+  }catch(e){toast('Copy failed','err');}
+}
+
+/* ── AUTO-SCAN ────────────────────────────────────── */
+$('autoT').addEventListener('change',function(){this.checked?startAuto():stopAuto();});
+function startAuto(){
+  S.autoSec=90;$('tChip').style.display='';$('tSec').textContent=90;
+  S.autoTimer=setInterval(()=>{
+    S.autoSec--;$('tSec').textContent=S.autoSec;
+    if(S.autoSec<=0){S.autoSec=90;scanAll();}
+  },1000);
+}
+function stopAuto(){
+  clearInterval(S.autoTimer);S.autoTimer=null;
+  $('tChip').style.display='none';
+  setBar('idle','Ready');
+}
+
+/* ── STATUS BAR ───────────────────────────────────── */
+function setBar(type,txt){
+  const p=$('sPill'),d=$('sDot'),l=$('sTxt');
+  l.textContent=txt;
+  if(type==='scanning'){p.className='status-pill scanning';d.className='status-dot scanning';}
+  else{p.className='status-pill idle';d.className='status-dot idle';}
+}
+
+/* ── INIT ────────────────────────────────────────── */
+(function init(){
+  loadCfg();
+  renderCfg();
+  setBar('idle','Ready');
+  dlog('Hunter initialized — proxy: allorigins.win/raw (GET), corsproxy.io (POST Anthropic)');
+  if(!S.cfg.ai)setTimeout(()=>toast('⚙️ Open Settings to add your Anthropic API key','warn'),900);
+})();
+</script>
+</body>
+</html>
